@@ -9,7 +9,7 @@ service cloud.firestore {
 
     // Core helper primitives
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function incoming() {
@@ -51,7 +51,7 @@ service cloud.firestore {
           'shelfLife', 'weightLabel', 'createdBy', 'createdAt', 'updatedAt'
         ]) &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
-        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9-]+$') &&
         data.category in ['chocolate', 'namkeen', 'ladoo', 'sweets', 'gift-boxes'] &&
         data.description is string && data.description.size() >= 10 && data.description.size() <= 1200 &&
         (!('shortNote' in data) || (data.shortNote is string && data.shortNote.size() <= 140)) &&
@@ -88,7 +88,7 @@ service cloud.firestore {
           'total', 'promoCode', 'paymentMethod', 'paymentStatus',
           'paymentRef', 'orderStatus', 'createdAt', 'updatedAt'
         ]) &&
-        data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32 && data.orderNumber.matches('^[A-Z0-9\\-]+$') &&
+        data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32 && data.orderNumber.matches('^[A-Z0-9-]+$') &&
         data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
         data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
         data.customerEmail is string && data.customerEmail.size() >= 5 && data.customerEmail.size() <= 160 &&

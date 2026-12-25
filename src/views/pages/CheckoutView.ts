@@ -56,9 +56,8 @@ export const CheckoutView = {
         </div>
       `
       : `
-        <div class="rounded-xl bg-[var(--color-surface-muted)] px-4 py-3 mb-6 flex items-center justify-between gap-3 text-sm">
-          <span class="text-[var(--color-ink)] truncate">Signed in as <strong>${escapeHtml(authState.email || authState.displayName || '')}</strong></span>
-          <button type="button" id="checkout-signout" class="text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] underline whitespace-nowrap cursor-pointer">Switch account</button>
+        <div class="rounded-xl bg-[var(--color-surface-muted)] px-4 py-3 mb-6 text-sm">
+          <span class="text-[var(--color-ink)] truncate block">Signed in as <strong>${escapeHtml(authState.email || authState.displayName || '')}</strong></span>
         </div>
       `;
 
@@ -152,7 +151,7 @@ export const CheckoutView = {
                 </div>
               </div>
 
-              <div id="checkout-error" class="hidden rounded-xl bg-[#fef3f2] border border-[#fecdca] text-[var(--color-danger)] px-4 py-3 text-sm"></div>
+              <div id="checkout-error" class="hidden rounded-xl bg-[#fef3f2] border border-[#fecdca] text-[var(--color-danger)] px-4 py-3 text-sm break-words overflow-hidden"></div>
 
               <button
                 type="submit"

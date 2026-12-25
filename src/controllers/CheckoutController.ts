@@ -97,8 +97,12 @@ function render(): void {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (errBox) {
-        errBox.textContent =
-          err instanceof Error ? err.message : 'Unable to place order right now.';
+        let message = err instanceof Error ? err.message : 'Unable to place order right now.';
+        if (message.startsWith('{') && message.includes('Missing or insufficient permissions')) {
+          message =
+            'We could not verify your checkout permission just yet. Please refresh the page (or sign out and sign back in), then try placing your order again.';
+        }
+        errBox.textContent = message;
         errBox.classList.remove('hidden');
       }
       if (submitBtn) {

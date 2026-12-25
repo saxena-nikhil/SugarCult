@@ -82,7 +82,18 @@ class AuthModelImpl {
       return;
     }
 
-    const emailVerified = Boolean(user.emailVerified);
+    let emailVerified = Boolean(user.emailVerified);
+    if (emailVerified) {
+      try {
+        const tokenResult = await user.getIdTokenResult();
+        if (tokenResult.claims.email_verified !== true) {
+          await user.getIdToken(true);
+        }
+      } catch {
+        // Proceed with current session state
+      }
+    }
+
     let isAdmin =
       emailVerified &&
       ADMIN_BOOTSTRAP_EMAILS.includes((user.email || '').toLowerCase());

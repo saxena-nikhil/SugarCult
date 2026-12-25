@@ -101,7 +101,7 @@ class OrderModelImpl {
   ): Promise<Order> {
     const user = auth.currentUser;
     if (!user || !user.uid) {
-      throw new Error('Please sign in with Google before placing an order.');
+      throw new Error('Please sign in before placing an order.');
     }
     if (!items.length) {
       throw new Error('Your cart is empty.');
@@ -122,6 +122,13 @@ class OrderModelImpl {
     if (addressLine.length < 5) throw new Error('Enter your delivery street address.');
     if (city.length < 2 || state.length < 2) throw new Error('Enter your city and state.');
     if (postalCode.length < 4) throw new Error('Enter a valid postal code.');
+
+    // Guarantee Firestore sees the latest email_verified claim before writing
+    try {
+      await user.getIdToken(true);
+    } catch {
+      // Continue and let Firestore respond if token refresh fails
+    }
 
     const orderNumber = generateOrderNumber();
     const orderId = orderNumber.toLowerCase();
