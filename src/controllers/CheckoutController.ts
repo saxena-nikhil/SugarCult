@@ -1,0 +1,98 @@
+import { AuthModel } from '../models/AuthModel';
+import { CartModel } from '../models/CartModel';
+import { OrderModel } from '../models/OrderModel';
+import type { Order, PaymentMethod } from '../models/types';
+import { CheckoutView } from '../views/pages/CheckoutView';
+import { mountShell, showToast } from './AppController';
+
+const main = mountShell('checkout');
+let confirmedOrder: Order | null = null;
+
+function render(): void {
+  if (confirmedOrder) {
+    main.innerHTML = CheckoutView.renderConfirmation(confirmedOrder);
+    return;
+  }
+
+  const items = CartModel.getItems();
+  if (!items.length) {
+    main.innerHTML = CheckoutView.renderEmpty();
+    return;
+  }
+
+  const authState = AuthModel.getState();
+  const totals = CartModel.getTotals();
+  main.innerHTML = CheckoutView.renderForm(items, totals, authState);
+
+  document.getElementById('checkout-google-signin')?.addEventListener('click', async () => {
+    try {
+      await AuthModel.signInWithGoogle();
+      showToast('Signed in successfully', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Sign-in cancelled', 'error');
+    }
+  });
+
+  document.getElementById('checkout-signout')?.addEventListener('click', async () => {
+    await AuthModel.logout();
+  });
+
+  const extraBox = document.getElementById('co-payment-extra');
+  main.querySelectorAll<HTMLInputElement>('input[name="paymentMethod"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      extraBox?.classList.toggle('hidden', radio.value === 'cod' && radio.checked);
+    });
+  });
+
+  const form = document.getElementById('checkout-form') as HTMLFormElement | null;
+  const errBox = document.getElementById('checkout-error');
+  const submitBtn = document.getElementById('checkout-submit-btn') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!authState.uid) return;
+    if (errBox) errBox.classList.add('hidden');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Placing order…';
+    }
+
+    const fd = new FormData(form);
+    try {
+      const order = await OrderModel.createOrder(
+        {
+          customerName: String(fd.get('customerName') || ''),
+          customerEmail: String(fd.get('customerEmail') || ''),
+          customerPhone: String(fd.get('customerPhone') || ''),
+          addressLine: String(fd.get('addressLine') || ''),
+          city: String(fd.get('city') || ''),
+          state: String(fd.get('state') || ''),
+          postalCode: String(fd.get('postalCode') || ''),
+          deliveryNote: String(fd.get('deliveryNote') || ''),
+          paymentMethod: (String(fd.get('paymentMethod') || 'upi') as PaymentMethod),
+          maskedRefHint: String(fd.get('maskedRefHint') || ''),
+        },
+        CartModel.getItems(),
+        CartModel.getTotals()
+      );
+      confirmedOrder = order;
+      CartModel.clear();
+      showToast(`Order ${order.orderNumber} confirmed`, 'success');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent =
+          err instanceof Error ? err.message : 'Unable to place order right now.';
+        errBox.classList.remove('hidden');
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = `Place Order`;
+      }
+    }
+  });
+}
+
+AuthModel.subscribe(() => render());
+render();
