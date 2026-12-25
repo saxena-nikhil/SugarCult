@@ -9,6 +9,8 @@ export interface AuthFormOptions {
   submitLabel?: string;
   emailPlaceholder?: string;
   showNameField?: boolean;
+  allowSignup?: boolean;
+  showGoogle?: boolean;
   error?: string | null;
   notice?: string | null;
   prefillEmail?: string;
@@ -20,35 +22,43 @@ export function renderAuthForm(opts: AuthFormOptions): string {
     mode,
     emailPlaceholder = 'you@sugarcult.in',
     showNameField = true,
+    allowSignup = true,
+    showGoogle = true,
     error,
     notice,
     prefillEmail = '',
   } = opts;
-  const isSignup = mode === 'signup';
+  const isSignup = allowSignup && mode === 'signup';
   const submitText = opts.submitLabel || (isSignup ? 'Create Account' : 'Sign in with Email');
 
   return `
     <div class="space-y-4 text-left">
-      <div class="inline-flex w-full p-1 bg-[var(--color-surface-muted)] rounded-xl">
-        <button
-          type="button"
-          data-${prefix}-mode="signin"
-          class="flex-1 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-            !isSignup
-              ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
-              : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-          }"
-        >Sign in</button>
-        <button
-          type="button"
-          data-${prefix}-mode="signup"
-          class="flex-1 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-            isSignup
-              ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
-              : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-          }"
-        >Create account</button>
-      </div>
+      ${
+        allowSignup
+          ? `
+        <div class="inline-flex w-full p-1 bg-[var(--color-surface-muted)] rounded-xl">
+          <button
+            type="button"
+            data-${prefix}-mode="signin"
+            class="flex-1 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              !isSignup
+                ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
+                : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+            }"
+          >Sign in</button>
+          <button
+            type="button"
+            data-${prefix}-mode="signup"
+            class="flex-1 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              isSignup
+                ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm'
+                : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+            }"
+          >Create account</button>
+        </div>
+      `
+          : ''
+      }
 
       <form id="${prefix}-email-form" class="space-y-3">
         ${
@@ -91,15 +101,21 @@ export function renderAuthForm(opts: AuthFormOptions): string {
         </button>
       </form>
 
-      <div class="relative flex items-center py-1">
-        <div class="flex-grow border-t border-[var(--color-line)]"></div>
-        <span class="shrink mx-3 text-xs text-[var(--color-ink-muted)]">or</span>
-        <div class="flex-grow border-t border-[var(--color-line)]"></div>
-      </div>
+      ${
+        showGoogle
+          ? `
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-[var(--color-line)]"></div>
+          <span class="shrink mx-3 text-xs text-[var(--color-ink-muted)]">or</span>
+          <div class="flex-grow border-t border-[var(--color-line)]"></div>
+        </div>
 
-      <button type="button" id="${prefix}-google-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors cursor-pointer">
-        ${Icons.google} Continue with Google
-      </button>
+        <button type="button" id="${prefix}-google-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors cursor-pointer">
+          ${Icons.google} Continue with Google
+        </button>
+      `
+          : ''
+      }
     </div>
   `;
 }

@@ -1,14 +1,6 @@
-import { CATEGORY_IMAGES, escapeHtml, HERO_IMAGE, SUPPORT_EMAIL } from '../../models/constants';
+import { CATEGORY_IMAGES, escapeHtml, HERO_IMAGE } from '../../models/constants';
 import type { AuthState } from '../../models/types';
 import { Icons } from '../components/Icons';
-import { renderAuthForm, type AuthMode } from '../components/AuthFormView';
-
-export interface ContactAuthUi {
-  mode: AuthMode;
-  error: string | null;
-  notice: string | null;
-  prefillEmail: string;
-}
 
 export const StaticPagesView = {
   renderAbout(): string {
@@ -60,9 +52,9 @@ export const StaticPagesView = {
     `;
   },
 
-  renderContact(authState: AuthState, authUi?: ContactAuthUi): string {
+  renderContact(authState: AuthState): string {
     return `
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <div class="lg:col-span-5 space-y-6">
           <div>
             <p class="text-sm font-medium text-[var(--color-accent)]">Say hello</p>
@@ -71,11 +63,7 @@ export const StaticPagesView = {
               Questions about an order, custom wedding favors, college club drops, or corporate gifting? Drop us a note and our kitchen crew replies within one business day.
             </p>
           </div>
-          <div class="space-y-4 pt-4 border-t border-[var(--color-line)] text-sm">
-            <div>
-              <p class="font-semibold text-[var(--color-ink)]">Support email</p>
-              <p class="text-[var(--color-ink-muted)]">${SUPPORT_EMAIL}</p>
-            </div>
+          <div class="space-y-4 pt-5 border-t border-[var(--color-line)] text-sm">
             <div>
               <p class="font-semibold text-[var(--color-ink)]">Kitchen hours</p>
               <p class="text-[var(--color-ink-muted)]">Mon–Sat, 9:30 AM – 7:00 PM IST</p>
@@ -85,38 +73,28 @@ export const StaticPagesView = {
               <p class="text-[var(--color-ink-muted)]">12th Main Indiranagar, Bengaluru 560038</p>
             </div>
           </div>
+          <div id="contact-feedback" role="status" aria-live="polite" class="hidden rounded-2xl bg-[#eaf4ee] border border-[#b7dfc8] text-[var(--color-pistachio)] p-5 text-sm leading-relaxed"></div>
           <div class="flex items-center gap-3 pt-2">
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-lg border border-[var(--color-line)] inline-flex items-center justify-center hover:border-[var(--color-ink)]">${Icons.instagram}</a>
-            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-10 h-10 rounded-lg border border-[var(--color-line)] inline-flex items-center justify-center hover:border-[var(--color-ink)]">${Icons.youtube}</a>
-            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" class="w-10 h-10 rounded-lg border border-[var(--color-line)] inline-flex items-center justify-center hover:border-[var(--color-ink)]">${Icons.xSocial}</a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-lg border border-[var(--color-line)] inline-flex items-center justify-center hover:border-[var(--color-ink)] transition-colors">${Icons.instagram}</a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-10 h-10 rounded-lg border border-[var(--color-line)] inline-flex items-center justify-center hover:border-[var(--color-ink)] transition-colors">${Icons.youtube}</a>
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" class="w-10 h-10 rounded-lg border border-[var(--color-line)] inline-flex items-center justify-center hover:border-[var(--color-ink)] transition-colors">${Icons.xSocial}</a>
           </div>
         </div>
 
         <div class="lg:col-span-7 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-2xl p-6 sm:p-8 space-y-5">
-          ${
-            !authState.uid && authUi
-              ? `<div class="rounded-xl bg-[var(--color-surface-muted)] p-5 space-y-3">
-                  <p class="text-sm font-medium text-[var(--color-ink)]">Sign in with your email address or Google to send a verified inquiry straight to our staff inbox.</p>
-                  ${renderAuthForm({
-                    prefix: 'contact',
-                    mode: authUi.mode,
-                    emailPlaceholder: 'you@yourdomain.com',
-                    error: authUi.error,
-                    notice: authUi.notice,
-                    prefillEmail: authUi.prefillEmail,
-                  })}
-                </div>`
-              : ''
-          }
+          <div>
+            <h2 class="font-display text-2xl font-bold text-[var(--color-ink)]">Send us a message</h2>
+            <p class="text-sm text-[var(--color-ink-muted)] mt-1">Fill out the form below and we will get back to you quickly.</p>
+          </div>
           <form id="contact-form" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="ct-name" class="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">Your name</label>
-                <input id="ct-name" name="name" required minlength="2" maxlength="100" value="${escapeHtml(authState.displayName || '')}" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)]" />
+                <input id="ct-name" name="name" required minlength="2" maxlength="100" value="${escapeHtml(authState.displayName || '')}" placeholder="Your name" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)]" />
               </div>
               <div>
                 <label for="ct-email" class="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">Email</label>
-                <input id="ct-email" name="email" type="email" required maxlength="160" value="${escapeHtml(authState.email || '')}" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)]" />
+                <input id="ct-email" name="email" type="email" required maxlength="160" value="${escapeHtml(authState.email || '')}" placeholder="you@example.com" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)]" />
               </div>
             </div>
             <div>
@@ -132,8 +110,8 @@ export const StaticPagesView = {
               <label for="ct-msg" class="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">Message</label>
               <textarea id="ct-msg" name="message" rows="5" required minlength="10" maxlength="1500" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)]" placeholder="Tell us how we can help..."></textarea>
             </div>
-            <div id="contact-feedback" class="hidden text-sm rounded-xl px-4 py-3"></div>
-            <button type="submit" ${!authState.uid ? 'disabled' : ''} class="px-6 py-3 rounded-xl text-sm font-semibold cursor-pointer ${!authState.uid ? 'bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)] cursor-not-allowed' : 'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]'}">
+            <div id="contact-error" class="hidden text-sm rounded-xl px-4 py-3"></div>
+            <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-semibold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-colors cursor-pointer">
               Send Message
             </button>
           </form>

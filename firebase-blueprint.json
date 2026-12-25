@@ -116,7 +116,12 @@
       "description": "A customer support or wholesale inquiry sent from the contact page.",
       "type": "object",
       "properties": {
-        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Authenticated user UID, or 'guest' for unauthenticated contact form submissions."
+        },
         "name": { "type": "string", "minLength": 2, "maxLength": 100 },
         "email": { "type": "string", "minLength": 5, "maxLength": 160 },
         "topic": { "type": "string", "minLength": 2, "maxLength": 80 },
@@ -158,7 +163,7 @@
     },
     "/messages/{messageId}": {
       "schema": { "$ref": "#/entities/ContactMessage" },
-      "description": "Contact inquiries. Verified signed-in create; admin read/delete."
+      "description": "Contact inquiries. Public or signed-in create with strict schema validation; admin-only read/delete."
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },

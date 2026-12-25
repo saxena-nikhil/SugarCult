@@ -50,7 +50,7 @@ export function bindAuthFormHandlers(
     state.notice = null;
     try {
       await AuthModel.resetPassword(email);
-      state.notice = `If an account exists for ${email} and Email/Password is enabled in Firebase Console, a reset link will arrive shortly (check spam). If this is your first time, switch to "Create account".`;
+      state.notice = `If an account exists for ${email} and Email/Password is enabled in Firebase Console, a reset link will arrive shortly (check spam).`;
     } catch (err) {
       state.error = formatAuthError(err);
     }

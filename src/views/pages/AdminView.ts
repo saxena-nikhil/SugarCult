@@ -94,20 +94,21 @@ export const AdminView = {
     return `
       <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-line)] p-7 sm:p-9 space-y-6">
-          <div class="text-center space-y-2">
+          <div class="text-center space-y-3">
             <div class="w-12 h-12 rounded-2xl bg-[var(--color-surface-muted)] text-[var(--color-ink)] mx-auto flex items-center justify-center">
               ${Icons.lock}
             </div>
-            <h1 class="font-display text-3xl font-extrabold text-[var(--color-ink)]">Protected Staff Admin</h1>
             <p class="text-sm text-[var(--color-ink-muted)] leading-relaxed">
-              Sign in with your domain email or Google account to manage products, drafts, inventory, and orders.
+              Sign in with your SugarCult email to manage products, drafts, inventory, and orders.
             </p>
           </div>
 
           ${renderAuthForm({
             prefix: 'admin',
-            mode: ui.mode,
+            mode: 'signin',
             emailPlaceholder: 'admin@sugarcult.in',
+            allowSignup: false,
+            showGoogle: false,
             error: ui.error,
             notice: ui.notice,
             prefillEmail: ui.prefillEmail,

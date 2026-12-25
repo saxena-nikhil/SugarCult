@@ -9,8 +9,13 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './config';
-import { FIELD_LIMITS } from './constants';
+import { CONTACT_INBOX_EMAIL, FIELD_LIMITS } from './constants';
 import type { ContactMessage } from './types';
+
+export interface SendMessageResult {
+  savedToInbox: boolean;
+  emailSent: boolean;
+}
 
 class MessageModelImpl {
   async send(input: {
@@ -18,11 +23,9 @@ class MessageModelImpl {
     email: string;
     topic: string;
     message: string;
-  }): Promise<void> {
+  }): Promise<SendMessageResult> {
     const user = auth.currentUser;
-    if (!user || !user.uid) {
-      throw new Error('Please sign in with Google to submit a message.');
-    }
+    const senderUid = user?.uid || 'guest';
     const name = input.name.trim().slice(0, FIELD_LIMITS.customerNameMax);
     const email = input.email.trim().slice(0, FIELD_LIMITS.emailMax);
     const topic = input.topic.trim().slice(0, FIELD_LIMITS.topicMax);
@@ -35,18 +38,60 @@ class MessageModelImpl {
     }
 
     const id = `msg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    try {
-      await setDoc(doc(db, 'messages', id), {
-        senderUid: user.uid,
+
+    const saveTask = setDoc(doc(db, 'messages', id), {
+      senderUid,
+      name,
+      email,
+      topic,
+      message,
+      createdAt: serverTimestamp(),
+    });
+
+    const emailTask = fetch(`https://formsubmit.co/ajax/${CONTACT_INBOX_EMAIL}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
         name,
         email,
+        _replyto: email,
         topic,
         message,
-        createdAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, `messages/${id}`);
+        _subject: `SugarCult Contact: ${topic} — ${name}`,
+        _template: 'table',
+        _captcha: 'false',
+      }),
+    }).then(async (res) => {
+      if (!res.ok) {
+        throw new Error(`Email service returned HTTP ${res.status}`);
+      }
+      const data = (await res.json().catch(() => null)) as { success?: boolean | string } | null;
+      if (data && data.success !== true && data.success !== 'true') {
+        throw new Error('Email service did not confirm delivery.');
+      }
+    });
+
+    const [saveResult, emailResult] = await Promise.allSettled([saveTask, emailTask]);
+
+    if (saveResult.status === 'rejected') {
+      try {
+        handleFirestoreError(saveResult.reason, OperationType.CREATE, `messages/${id}`);
+      } catch (err) {
+        console.warn('Could not archive contact message in Firestore:', err);
+      }
     }
+
+    const savedToInbox = saveResult.status === 'fulfilled';
+    const emailSent = emailResult.status === 'fulfilled';
+
+    if (!savedToInbox && !emailSent) {
+      throw new Error('Could not send your message right now. Please try again in a moment.');
+    }
+
+    return { savedToInbox, emailSent };
   }
 
   async listAllAdmin(): Promise<ContactMessage[]> {

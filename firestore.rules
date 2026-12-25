@@ -177,14 +177,16 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(orderId);
     }
 
-    // Contact messages
+    // Contact messages (public create with strict validation; admin-only read/delete)
     match /messages/{messageId} {
       allow get: if isAdmin() && isValidId(messageId);
       allow list: if isAdmin();
-      allow create: if isVerified() &&
-        isValidId(messageId) &&
+      allow create: if isValidId(messageId) &&
         isValidMessage(incoming()) &&
-        incoming().senderUid == request.auth.uid &&
+        (
+          (isSignedIn() && incoming().senderUid == request.auth.uid) ||
+          (!isSignedIn() && incoming().senderUid == 'guest')
+        ) &&
         incoming().createdAt == request.time;
       allow delete: if isAdmin() && isValidId(messageId);
     }
