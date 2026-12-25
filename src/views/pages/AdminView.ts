@@ -11,17 +11,42 @@ import type {
   ContactMessage,
   Order,
   Product,
+  ProductCategory,
+  ProductStatus,
 } from '../../models/types';
 import { Icons } from '../components/Icons';
 import { renderAuthForm, type AuthMode } from '../components/AuthFormView';
 
 export type AdminTab = 'products' | 'orders' | 'messages';
 
+export interface ProductFilters {
+  query: string;
+  category: ProductCategory | 'all';
+  status: ProductStatus | 'all';
+}
+
 export interface AdminAuthUi {
   mode: AuthMode;
   error: string | null;
   notice: string | null;
   prefillEmail: string;
+}
+
+export function filterAdminProducts(products: Product[], filters: ProductFilters): Product[] {
+  const needle = filters.query.trim().toLowerCase();
+  return products.filter((p) => {
+    const matchesQuery =
+      !needle ||
+      p.name.toLowerCase().includes(needle) ||
+      p.slug.toLowerCase().includes(needle);
+    const matchesCategory = filters.category === 'all' || p.category === filters.category;
+    const matchesStatus = filters.status === 'all' || p.status === filters.status;
+    return matchesQuery && matchesCategory && matchesStatus;
+  });
+}
+
+export function hasActiveProductFilters(filters: ProductFilters): boolean {
+  return Boolean(filters.query.trim()) || filters.category !== 'all' || filters.status !== 'all';
 }
 
 export const AdminView = {
@@ -126,7 +151,8 @@ export const AdminView = {
     orders: Order[],
     messages: ContactMessage[],
     editingProduct: Product | null,
-    showEditor: boolean
+    showEditor: boolean,
+    productFilters: ProductFilters
   ): string {
     const publishedCount = products.filter((p) => p.status === 'published').length;
     const draftCount = products.filter((p) => p.status === 'draft').length;
@@ -210,7 +236,7 @@ export const AdminView = {
 
         ${
           activeTab === 'products'
-            ? this.renderProductsTable(products)
+            ? this.renderProductsSection(products, productFilters)
             : activeTab === 'orders'
             ? this.renderOrdersTable(orders)
             : this.renderMessagesList(messages)
@@ -221,12 +247,103 @@ export const AdminView = {
     `;
   },
 
-  renderProductsTable(products: Product[]): string {
+  renderProductsSection(products: Product[], filters: ProductFilters): string {
     if (!products.length) {
       return `
         <div class="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-line)] p-12 text-center space-y-4">
           <h2 class="font-display text-xl font-bold text-[var(--color-ink)]">No products saved in database yet</h2>
           <p class="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">Click <strong>Seed ${SEED_PRODUCTS.length} Starter Products</strong> above to populate realistic chocolates, namkeen, ladoo, sweets, and gift boxes — or add your first product manually.</p>
+        </div>
+      `;
+    }
+
+    const filtered = filterAdminProducts(products, filters);
+    const active = hasActiveProductFilters(filters);
+
+    return `
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-line)] p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+          <div class="relative flex-1 min-w-0">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)]">
+              ${Icons.search}
+            </span>
+            <input
+              type="search"
+              id="admin-filter-search"
+              value="${escapeHtml(filters.query)}"
+              placeholder="Search by product name..."
+              aria-label="Filter products by name"
+              class="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-ink)] transition-colors"
+            />
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+            <select
+              id="admin-filter-category"
+              aria-label="Filter products by category"
+              class="flex-1 sm:flex-none min-w-[155px] px-3.5 py-2.5 text-sm rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)] cursor-pointer"
+            >
+              <option value="all" ${filters.category === 'all' ? 'selected' : ''}>All Categories</option>
+              ${CATEGORIES.map(
+                (c) =>
+                  `<option value="${c.id}" ${filters.category === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+              ).join('')}
+            </select>
+
+            <select
+              id="admin-filter-status"
+              aria-label="Filter products by status"
+              class="flex-1 sm:flex-none min-w-[145px] px-3.5 py-2.5 text-sm rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)] cursor-pointer"
+            >
+              <option value="all" ${filters.status === 'all' ? 'selected' : ''}>All Statuses</option>
+              <option value="published" ${filters.status === 'published' ? 'selected' : ''}>Published</option>
+              <option value="draft" ${filters.status === 'draft' ? 'selected' : ''}>Draft</option>
+              <option value="unpublished" ${filters.status === 'unpublished' ? 'selected' : ''}>Unpublished</option>
+            </select>
+
+            <button
+              type="button"
+              id="admin-filter-reset"
+              ${active ? '' : 'disabled'}
+              class="px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-sm font-semibold whitespace-nowrap transition-colors ${
+                active
+                  ? 'text-[var(--color-ink)] hover:border-[var(--color-ink)] cursor-pointer'
+                  : 'text-[var(--color-ink-muted)] opacity-50 cursor-not-allowed'
+              }"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <p id="admin-filter-count" class="text-xs font-medium text-[var(--color-ink-muted)] px-1">
+          Showing ${filtered.length} of ${products.length} product${products.length === 1 ? '' : 's'}
+        </p>
+
+        <div id="admin-products-table-wrap">
+          ${this.renderProductsTable(filtered, active)}
+        </div>
+      </div>
+    `;
+  },
+
+  renderProductsTable(products: Product[], hasActiveFilters = false): string {
+    if (!products.length) {
+      return `
+        <div class="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-line)] p-12 text-center space-y-3">
+          <h2 class="font-display text-lg font-bold text-[var(--color-ink)]">No matching products</h2>
+          <p class="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
+            ${
+              hasActiveFilters
+                ? 'Try changing your search text, category, or status filter to see more products.'
+                : 'No products are currently available.'
+            }
+          </p>
+          ${
+            hasActiveFilters
+              ? `<button type="button" data-filter-reset-inline class="mt-1 px-4 py-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] cursor-pointer">Reset filters</button>`
+              : ''
+          }
         </div>
       `;
     }

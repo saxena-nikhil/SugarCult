@@ -13,7 +13,13 @@ import type {
   ProductOption,
   ProductStatus,
 } from '../models/types';
-import { AdminView, type AdminTab } from '../views/pages/AdminView';
+import {
+  AdminView,
+  filterAdminProducts,
+  hasActiveProductFilters,
+  type AdminTab,
+  type ProductFilters,
+} from '../views/pages/AdminView';
 import { mountShell, showToast } from './AppController';
 import { bindAuthFormHandlers, createAuthFormState } from './AuthFormHelper';
 
@@ -26,7 +32,100 @@ let messages: ContactMessage[] = [];
 let editingProduct: Product | null = null;
 let showEditor = false;
 let loadedForUid: string | null = null;
+const productFilters: ProductFilters = {
+  query: '',
+  category: 'all',
+  status: 'all',
+};
 const authUi = createAuthFormState();
+
+function bindProductRowHandlers(): void {
+  main.querySelectorAll<HTMLSelectElement>('[data-prod-status]').forEach((sel) => {
+    sel.addEventListener('change', async () => {
+      const id = sel.dataset.prodStatus || '';
+      const next = sel.value as ProductStatus;
+      try {
+        await ProductModel.updateStatus(id, next);
+        const prod = products.find((p) => p.id === id);
+        if (prod) prod.status = next;
+        showToast(`Status updated to ${next}`, 'success');
+        render();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to update status', 'error');
+      }
+    });
+  });
+
+  main.querySelectorAll<HTMLButtonElement>('[data-prod-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      editingProduct = products.find((p) => p.id === btn.dataset.prodEdit) || null;
+      showEditor = true;
+      render();
+    });
+  });
+
+  main.querySelectorAll<HTMLButtonElement>('[data-prod-delete]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.prodDelete || '';
+      const prod = products.find((p) => p.id === id);
+      if (!prod) return;
+      try {
+        await ProductModel.remove(id);
+        products = products.filter((p) => p.id !== id);
+        showToast(`Deleted ${prod.name}`, 'success');
+        render();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
+      }
+    });
+  });
+
+  main.querySelectorAll<HTMLButtonElement>('[data-filter-reset-inline]').forEach((btn) => {
+    btn.addEventListener('click', resetProductFilters);
+  });
+}
+
+function updateProductsTable(): void {
+  const filtered = filterAdminProducts(products, productFilters);
+  const active = hasActiveProductFilters(productFilters);
+
+  const countEl = document.getElementById('admin-filter-count');
+  if (countEl) {
+    countEl.textContent = `Showing ${filtered.length} of ${products.length} product${products.length === 1 ? '' : 's'}`;
+  }
+
+  const resetBtn = document.getElementById('admin-filter-reset') as HTMLButtonElement | null;
+  if (resetBtn) {
+    resetBtn.disabled = !active;
+    resetBtn.classList.toggle('text-[var(--color-ink)]', active);
+    resetBtn.classList.toggle('hover:border-[var(--color-ink)]', active);
+    resetBtn.classList.toggle('cursor-pointer', active);
+    resetBtn.classList.toggle('text-[var(--color-ink-muted)]', !active);
+    resetBtn.classList.toggle('opacity-50', !active);
+    resetBtn.classList.toggle('cursor-not-allowed', !active);
+  }
+
+  const wrap = document.getElementById('admin-products-table-wrap');
+  if (wrap) {
+    wrap.innerHTML = AdminView.renderProductsTable(filtered, active);
+    bindProductRowHandlers();
+  }
+}
+
+function resetProductFilters(): void {
+  productFilters.query = '';
+  productFilters.category = 'all';
+  productFilters.status = 'all';
+
+  const searchInput = document.getElementById('admin-filter-search') as HTMLInputElement | null;
+  const catSelect = document.getElementById('admin-filter-category') as HTMLSelectElement | null;
+  const statusSelect = document.getElementById('admin-filter-status') as HTMLSelectElement | null;
+  if (searchInput) searchInput.value = '';
+  if (catSelect) catSelect.value = 'all';
+  if (statusSelect) statusSelect.value = 'all';
+
+  updateProductsTable();
+}
 
 async function fetchData(): Promise<void> {
   const [p, o, m] = await Promise.all([
@@ -118,7 +217,8 @@ function render(): void {
     orders,
     messages,
     editingProduct,
-    showEditor
+    showEditor,
+    productFilters
   );
 
   document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
@@ -164,46 +264,25 @@ function render(): void {
     });
   });
 
-  // Product status inline updates
-  main.querySelectorAll<HTMLSelectElement>('[data-prod-status]').forEach((sel) => {
-    sel.addEventListener('change', async () => {
-      const id = sel.dataset.prodStatus || '';
-      const next = sel.value as ProductStatus;
-      try {
-        await ProductModel.updateStatus(id, next);
-        const prod = products.find((p) => p.id === id);
-        if (prod) prod.status = next;
-        showToast(`Status updated to ${next}`, 'success');
-        render();
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Failed to update status', 'error');
-      }
-    });
+  // Product filter controls (update only the table body so search input keeps focus)
+  document.getElementById('admin-filter-search')?.addEventListener('input', (e) => {
+    productFilters.query = (e.currentTarget as HTMLInputElement).value;
+    updateProductsTable();
   });
 
-  main.querySelectorAll<HTMLButtonElement>('[data-prod-edit]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      editingProduct = products.find((p) => p.id === btn.dataset.prodEdit) || null;
-      showEditor = true;
-      render();
-    });
+  document.getElementById('admin-filter-category')?.addEventListener('change', (e) => {
+    productFilters.category = (e.currentTarget as HTMLSelectElement).value as ProductCategory | 'all';
+    updateProductsTable();
   });
 
-  main.querySelectorAll<HTMLButtonElement>('[data-prod-delete]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const id = btn.dataset.prodDelete || '';
-      const prod = products.find((p) => p.id === id);
-      if (!prod) return;
-      try {
-        await ProductModel.remove(id);
-        products = products.filter((p) => p.id !== id);
-        showToast(`Deleted ${prod.name}`, 'success');
-        render();
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
-      }
-    });
+  document.getElementById('admin-filter-status')?.addEventListener('change', (e) => {
+    productFilters.status = (e.currentTarget as HTMLSelectElement).value as ProductStatus | 'all';
+    updateProductsTable();
   });
+
+  document.getElementById('admin-filter-reset')?.addEventListener('click', resetProductFilters);
+
+  bindProductRowHandlers();
 
   // Order status & payment status updates
   main.querySelectorAll<HTMLSelectElement>('[data-order-pay]').forEach((sel) => {
