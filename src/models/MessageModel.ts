@@ -15,6 +15,8 @@ import type { ContactMessage } from './types';
 export interface SendMessageResult {
   savedToInbox: boolean;
   emailSent: boolean;
+  needsActivation?: boolean;
+  emailError?: string;
 }
 
 class MessageModelImpl {
@@ -57,7 +59,6 @@ class MessageModelImpl {
       body: JSON.stringify({
         name,
         email,
-        _replyto: email,
         topic,
         message,
         _subject: `SugarCult Contact: ${topic} — ${name}`,
@@ -65,12 +66,15 @@ class MessageModelImpl {
         _captcha: 'false',
       }),
     }).then(async (res) => {
-      if (!res.ok) {
-        throw new Error(`Email service returned HTTP ${res.status}`);
-      }
-      const data = (await res.json().catch(() => null)) as { success?: boolean | string } | null;
-      if (data && data.success !== true && data.success !== 'true') {
-        throw new Error('Email service did not confirm delivery.');
+      const data = (await res.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+      const serverMessage = typeof data?.message === 'string' ? data.message.trim() : '';
+      const confirmed =
+        res.ok && (data?.success === true || data?.success === 'true');
+      if (!confirmed) {
+        throw new Error(serverMessage || `Email service returned HTTP ${res.status}.`);
       }
     });
 
@@ -84,14 +88,27 @@ class MessageModelImpl {
       }
     }
 
+    let emailError: string | undefined;
+    let needsActivation = false;
+    if (emailResult.status === 'rejected') {
+      emailError =
+        emailResult.reason instanceof Error
+          ? emailResult.reason.message
+          : 'Could not reach the email delivery service.';
+      needsActivation = /activat/i.test(emailError);
+      console.warn('FormSubmit email delivery failed:', emailError);
+    }
+
     const savedToInbox = saveResult.status === 'fulfilled';
     const emailSent = emailResult.status === 'fulfilled';
 
     if (!savedToInbox && !emailSent) {
-      throw new Error('Could not send your message right now. Please try again in a moment.');
+      throw new Error(
+        emailError || 'Could not send your message right now. Please try again in a moment.'
+      );
     }
 
-    return { savedToInbox, emailSent };
+    return { savedToInbox, emailSent, needsActivation, emailError };
   }
 
   async listAllAdmin(): Promise<ContactMessage[]> {
