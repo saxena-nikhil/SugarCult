@@ -3,6 +3,7 @@ import {
   escapeHtml,
   formatINR,
   FREE_DELIVERY_THRESHOLD,
+  LOGO_HEADER_IMAGE,
   SITE_DOMAIN,
 } from '../../models/constants';
 import type { CartItem, CartTotals } from '../../models/types';
@@ -64,8 +65,8 @@ export const LayoutView = {
     return `
       <header class="sticky top-0 z-40 bg-[var(--color-canvas)]/95 backdrop-blur-sm border-b border-[var(--color-line)]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          <a href="/index.html" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0">
-            ${BRAND_NAME}
+          <a href="/index.html" aria-label="${BRAND_NAME} home" class="inline-flex items-center shrink-0">
+            <img src="${LOGO_HEADER_IMAGE}" alt="${BRAND_NAME}" class="h-11 sm:h-12 w-auto object-contain select-none" />
           </a>
 
           <nav aria-label="Main navigation" class="hidden md:flex items-center gap-7">
@@ -99,7 +100,7 @@ export const LayoutView = {
         <aside class="absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[var(--color-surface)] p-6 flex flex-col justify-between shadow-2xl">
           <div>
             <div class="flex items-center justify-between pb-5 border-b border-[var(--color-line)]">
-              <span class="font-display text-lg font-extrabold text-[var(--color-ink)]">${BRAND_NAME}</span>
+              <img src="${LOGO_HEADER_IMAGE}" alt="${BRAND_NAME}" class="h-9 w-auto object-contain select-none" />
               <button type="button" data-close-mobile-nav aria-label="Close menu" class="w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-[var(--color-surface-muted)] cursor-pointer">${Icons.close}</button>
             </div>
             <nav class="flex flex-col gap-1 py-5">

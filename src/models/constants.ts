@@ -12,6 +12,7 @@ export const FREE_DELIVERY_THRESHOLD = 799;
 export const STANDARD_DELIVERY_FEE = 59;
 
 export const HERO_IMAGE = '/src/assets/images/hero_mithai_spread_1798172809819.jpg';
+export const LOGO_HEADER_IMAGE = '/src/assets/images/sugarcult_logo_header.png';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
