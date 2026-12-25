@@ -14,6 +14,8 @@ export const STANDARD_DELIVERY_FEE = 59;
 export const HERO_IMAGE = '/src/assets/images/hero_mithai_spread_1798172809819.jpg';
 export const LOGO_HEADER_IMAGE = '/src/assets/images/sugarcult_logo_header.png';
 export const CHOCOLATE_STICKS_IMAGE = '/src/assets/images/sugarcult_chocolate_sticks_1798232026663.jpg';
+export const DRY_FRUITS_CHOCOLATE_IMAGE = '/src/assets/images/sugarcult_dry_fruits_chocolate_1798234372425.jpg';
+export const MINI_CHOCOLATE_BITES_IMAGE = '/src/assets/images/sugarcult_mini_chocolate_bites_1798235411430.jpg';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
@@ -173,6 +175,52 @@ export const SEED_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] = [
       'Dark and white chocolate, tutti frutti, candied cherry, almonds, paan flavor, pistachios, crispy puffed rice balls.',
     shelfLife: '60 days in a cool, dry place',
     weightLabel: '4 pcs Pack',
+    createdBy: 'seed',
+  },
+  {
+    id: 'dry-fruits-chocolate',
+    name: 'Dry Fruits Chocolate',
+    slug: 'dry-fruits-chocolate',
+    category: 'chocolate',
+    shortNote: 'Assorted dark, milk & white chocolate discs loaded with premium dry fruits',
+    description:
+      'Rich dark, smooth milk, and creamy white chocolate discs handcrafted with a generous crown of premium dry fruits. Every bite-sized mendiant is topped with roasted almonds, green pistachios, halved hazelnuts, crunchy pumpkin seeds, chopped nuts, and delicate sugar pearls — a perfect treat for chocolate and dry fruit lovers, festive gifting, and everyday sweet cravings.',
+    price: 249,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [DRY_FRUITS_CHOCOLATE_IMAGE],
+    options: [{ label: 'Assorted Box (200g)', priceDelta: 0, stock: 30 }],
+    ingredients:
+      'Dark chocolate, milk chocolate, white chocolate, almonds, pistachios, hazelnuts, cashews, pumpkin seeds, sugar pearl sprinkles.',
+    shelfLife: '90 days in a cool, dry place',
+    weightLabel: '200g',
+    createdBy: 'seed',
+  },
+  {
+    id: 'mini-chocolate-bites-200g',
+    name: 'Mini Chocolate Bites',
+    slug: 'mini-chocolate-bites-200g',
+    category: 'chocolate',
+    shortNote: '200g ribbon-tied jar of assorted white, milk & dark sculpted mini chocolates',
+    description:
+      'A gift-ready 200g clear jar tied with a satin brown ribbon and packed to the brim with bite-sized mini chocolates in three classic flavors — creamy white, silky milk, and rich dark chocolate. Hand-molded in charming heart, rose, ribbed square, and bonbon shapes, these smooth assorted bites are made for sharing, party tables, return gifts, and sweet late-night cravings.',
+    price: 199,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [MINI_CHOCOLATE_BITES_IMAGE],
+    options: [{ label: '200g Gift Jar', priceDelta: 0, stock: 30 }],
+    ingredients:
+      'White chocolate, milk chocolate, dark chocolate, cocoa butter, milk solids, sugar, soy lecithin, natural vanilla.',
+    shelfLife: '90 days in a cool, dry place',
+    weightLabel: '200g',
     createdBy: 'seed',
   },
   {
