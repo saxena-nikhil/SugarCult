@@ -90,12 +90,8 @@ function generateMaskedPaymentRef(method: PaymentMethod, hint?: string): string 
   const token = Math.random().toString(36).toUpperCase().slice(2, 8);
   if (method === 'cod') return `COD-${token}`;
   if (method === 'razorpay') return `RZP-PEND-${token}`;
-  if (method === 'upi') {
-    const clean = (hint || '').replace(/[^a-zA-Z0-9@._-]/g, '').slice(0, 20);
-    return clean ? `UPI-${token}` : `UPI-${token}`;
-  }
-  const digits = (hint || '').replace(/\D/g, '').slice(-4) || '0000';
-  return `CARD-TOK-${digits}-${token}`;
+  const clean = (hint || '').replace(/[^a-zA-Z0-9@._-]/g, '').slice(0, 20);
+  return clean ? `UPI-${token}` : `UPI-${token}`;
 }
 
 class OrderModelImpl {

@@ -228,9 +228,7 @@ export const CheckoutView = {
         ? 'Cash on Delivery'
         : order.paymentMethod === 'razorpay'
         ? 'Razorpay (UPI / Card)'
-        : order.paymentMethod === 'upi'
-        ? 'UPI (Simulated)'
-        : 'Card Token (Demo)';
+        : 'UPI';
 
     return `
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
