@@ -256,6 +256,33 @@ class ProductModelImpl {
       handleFirestoreError(error, OperationType.WRITE, 'products');
     }
   }
+
+  async seedMissingStarterProducts(existingIds: Set<string>): Promise<number> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw new Error('Sign in as an admin to add starter products.');
+    const missing = SEED_PRODUCTS.filter((item) => !existingIds.has(item.id));
+    if (!missing.length) return 0;
+    try {
+      const batch = writeBatch(db);
+      for (const item of missing) {
+        const { id, ...rest } = item;
+        const payload: Record<string, unknown> = {
+          ...rest,
+          createdBy: uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+        if (typeof payload.compareAtPrice !== 'number') {
+          delete payload.compareAtPrice;
+        }
+        batch.set(doc(db, 'products', id), payload);
+      }
+      await batch.commit();
+      return missing.length;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'products');
+    }
+  }
 }
 
 export const ProductModel = new ProductModelImpl();

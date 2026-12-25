@@ -2,7 +2,7 @@ import { AuthModel } from '../models/AuthModel';
 import { MessageModel } from '../models/MessageModel';
 import { OrderModel } from '../models/OrderModel';
 import { ProductModel } from '../models/ProductModel';
-import { slugify } from '../models/constants';
+import { SEED_PRODUCTS, slugify } from '../models/constants';
 import type {
   ContactMessage,
   Order,
@@ -128,17 +128,26 @@ function render(): void {
 
   document.getElementById('admin-seed-btn')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
+    const originalLabel = btn.textContent || `Seed ${SEED_PRODUCTS.length} Starter Products`;
     btn.disabled = true;
-    btn.textContent = 'Seeding…';
+    btn.textContent = products.length === 0 ? 'Seeding…' : 'Syncing…';
     try {
-      const count = await ProductModel.seedStarterCatalog();
+      const count =
+        products.length === 0
+          ? await ProductModel.seedStarterCatalog()
+          : await ProductModel.seedMissingStarterProducts(new Set(products.map((p) => p.id)));
       await fetchData();
-      showToast(`Added ${count} starter products to catalog`, 'success');
+      showToast(
+        count > 0
+          ? `Added ${count} new product${count === 1 ? '' : 's'} to catalog`
+          : 'Catalog is already up to date',
+        'success'
+      );
       render();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Seed failed', 'error');
       btn.disabled = false;
-      btn.textContent = 'Seed 10 Starter Products';
+      btn.textContent = originalLabel;
     }
   });
 

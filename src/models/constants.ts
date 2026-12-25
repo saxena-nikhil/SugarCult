@@ -13,6 +13,7 @@ export const STANDARD_DELIVERY_FEE = 59;
 
 export const HERO_IMAGE = '/src/assets/images/hero_mithai_spread_1798172809819.jpg';
 export const LOGO_HEADER_IMAGE = '/src/assets/images/sugarcult_logo_header.png';
+export const CHOCOLATE_STICKS_IMAGE = '/src/assets/images/sugarcult_chocolate_sticks_1798232026663.jpg';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
@@ -149,6 +150,29 @@ export const SEED_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] = [
     ingredients: 'Cocoa butter, whole milk powder, cocoa solids, Assam tea extract, ginger, cardamom, cinnamon.',
     shelfLife: '90 days',
     weightLabel: '100g',
+    createdBy: 'seed',
+  },
+  {
+    id: 'chocolate-sticks-4-pcs-pack',
+    name: 'Chocolate Sticks (4 pcs Pack)',
+    slug: 'chocolate-sticks-4-pcs-pack',
+    category: 'chocolate',
+    shortNote: 'Four homemade chocolate sticks: Tutti Fruiti, Cherry, Paan & Crunchy Rice Ball',
+    description:
+      'Homemade with love in small batches, this assorted 4-piece pack brings together four individually wrapped chocolate sticks for every craving: creamy white chocolate studded with colorful Tutti Fruiti, rich dark chocolate topped with candied Cherry and chopped almonds, refreshing white chocolate Paan finished with crushed pistachios, and dark chocolate loaded with Crunchy Rice Balls. A perfect treat for chocolate lovers.',
+    price: 145,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [CHOCOLATE_STICKS_IMAGE],
+    options: [{ label: '4 pcs Assorted Pack', priceDelta: 0, stock: 30 }],
+    ingredients:
+      'Dark and white chocolate, tutti frutti, candied cherry, almonds, paan flavor, pistachios, crispy puffed rice balls.',
+    shelfLife: '60 days in a cool, dry place',
+    weightLabel: '4 pcs Pack',
     createdBy: 'seed',
   },
   {

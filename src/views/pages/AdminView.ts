@@ -2,6 +2,7 @@ import {
   CATEGORIES,
   CATEGORY_IMAGES,
   CATEGORY_LABEL_MAP,
+  SEED_PRODUCTS,
   escapeHtml,
   formatINR,
 } from '../../models/constants';
@@ -142,11 +143,17 @@ export const AdminView = {
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            ${
-              products.length === 0
-                ? `<button type="button" id="admin-seed-btn" class="px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] cursor-pointer whitespace-nowrap">Seed 10 Starter Products</button>`
-                : ''
-            }
+            ${(() => {
+              if (products.length === 0) {
+                return `<button type="button" id="admin-seed-btn" class="px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] cursor-pointer whitespace-nowrap">Seed ${SEED_PRODUCTS.length} Starter Products</button>`;
+              }
+              const existingIds = new Set(products.map((p) => p.id));
+              const missingCount = SEED_PRODUCTS.filter((p) => !existingIds.has(p.id)).length;
+              if (missingCount > 0) {
+                return `<button type="button" id="admin-seed-btn" class="px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] cursor-pointer whitespace-nowrap">Sync New Items (${missingCount})</button>`;
+              }
+              return '';
+            })()}
             <button type="button" id="admin-new-product-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors cursor-pointer whitespace-nowrap">
               ${Icons.plus} Add Product
             </button>
@@ -219,7 +226,7 @@ export const AdminView = {
       return `
         <div class="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-line)] p-12 text-center space-y-4">
           <h2 class="font-display text-xl font-bold text-[var(--color-ink)]">No products saved in database yet</h2>
-          <p class="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">Click <strong>Seed 10 Starter Products</strong> above to populate realistic chocolates, namkeen, ladoo, sweets, and gift boxes — or add your first product manually.</p>
+          <p class="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">Click <strong>Seed ${SEED_PRODUCTS.length} Starter Products</strong> above to populate realistic chocolates, namkeen, ladoo, sweets, and gift boxes — or add your first product manually.</p>
         </div>
       `;
     }
