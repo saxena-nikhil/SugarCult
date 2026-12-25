@@ -3,7 +3,10 @@ import type { Product, ProductCategory } from './types';
 export const BRAND_NAME = 'SugarCult';
 export const SITE_DOMAIN = 'www.SugarCult.com';
 export const SUPPORT_EMAIL = 'hello@sugarcult.com';
-export const ADMIN_BOOTSTRAP_EMAIL = 'nikhil.neel.saxena@gmail.com';
+export const ADMIN_BOOTSTRAP_EMAILS = [
+  'nikhil.neel.saxena@gmail.com',
+  'lalita.saxena@sugarcult.in',
+];
 export const FREE_DELIVERY_THRESHOLD = 799;
 export const STANDARD_DELIVERY_FEE = 59;
 

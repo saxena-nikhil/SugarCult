@@ -12,7 +12,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, googleProvider } from './config';
-import { ADMIN_BOOTSTRAP_EMAIL } from './constants';
+import { ADMIN_BOOTSTRAP_EMAILS } from './constants';
 import type { AuthState } from './types';
 
 type AuthListener = (state: AuthState) => void;
@@ -85,7 +85,7 @@ class AuthModelImpl {
     const emailVerified = Boolean(user.emailVerified);
     let isAdmin =
       emailVerified &&
-      (user.email || '').toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase();
+      ADMIN_BOOTSTRAP_EMAILS.includes((user.email || '').toLowerCase());
 
     if (!isAdmin && emailVerified) {
       try {
