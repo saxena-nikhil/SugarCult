@@ -23,7 +23,13 @@ export const CheckoutView = {
     `;
   },
 
-  renderForm(items: CartItem[], totals: CartTotals, authState: AuthState, authUi: CheckoutAuthUi): string {
+  renderForm(
+    items: CartItem[],
+    totals: CartTotals,
+    authState: AuthState,
+    authUi: CheckoutAuthUi,
+    paymentConfigured = false
+  ): string {
     const signInGate = !authState.uid
       ? `
         <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 mb-6 space-y-4">
@@ -121,23 +127,21 @@ export const CheckoutView = {
 
                 <div class="space-y-2.5">
                   <label class="flex items-start gap-3 p-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-surface)]">
-                    <input type="radio" name="paymentMethod" value="upi" checked class="mt-1 accent-[var(--color-accent)]" />
+                    <input type="radio" name="paymentMethod" value="razorpay" ${paymentConfigured ? 'checked' : ''} class="mt-1 accent-[var(--color-accent)]" />
                     <div class="flex-1">
-                      <p class="text-sm font-semibold text-[var(--color-ink)]">UPI Instant Pay (Simulated)</p>
-                      <p class="text-xs text-[var(--color-ink-muted)] mt-0.5">Generates a verified demo payment reference without storing banking credentials.</p>
+                      <p class="text-sm font-semibold text-[var(--color-ink)]">UPI / Cards / Netbanking (Razorpay)</p>
+                      <p class="text-xs text-[var(--color-ink-muted)] mt-0.5">
+                        ${
+                          paymentConfigured
+                            ? 'Pay securely via GPay, PhonePe, Paytm, BHIM UPI, cards, or netbanking. Payment is verified server-side.'
+                            : 'Live payment gateway setup pending — add your Razorpay API keys on the backend server to accept live UPI notifications.'
+                        }
+                      </p>
                     </div>
                   </label>
 
                   <label class="flex items-start gap-3 p-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-surface)]">
-                    <input type="radio" name="paymentMethod" value="card_demo" class="mt-1 accent-[var(--color-accent)]" />
-                    <div class="flex-1">
-                      <p class="text-sm font-semibold text-[var(--color-ink)]">Card Tokenized Checkout (Demo)</p>
-                      <p class="text-xs text-[var(--color-ink-muted)] mt-0.5">Do not enter real card numbers. Only a non-sensitive confirmation token is saved.</p>
-                    </div>
-                  </label>
-
-                  <label class="flex items-start gap-3 p-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-surface)]">
-                    <input type="radio" name="paymentMethod" value="cod" class="mt-1 accent-[var(--color-accent)]" />
+                    <input type="radio" name="paymentMethod" value="cod" ${!paymentConfigured ? 'checked' : ''} class="mt-1 accent-[var(--color-accent)]" />
                     <div class="flex-1">
                       <p class="text-sm font-semibold text-[var(--color-ink)]">Cash on Delivery (COD)</p>
                       <p class="text-xs text-[var(--color-ink-muted)] mt-0.5">Pay when your box arrives. Order payment status starts as Pending.</p>
@@ -145,10 +149,13 @@ export const CheckoutView = {
                   </label>
                 </div>
 
-                <div id="co-payment-extra" class="rounded-xl bg-[var(--color-surface-muted)] p-4">
-                  <label for="co-ref-hint" class="block text-xs font-medium text-[var(--color-ink-muted)] mb-1">Optional demo label (e.g. handle name or last 4 digits — never a real password/CVV)</label>
-                  <input id="co-ref-hint" name="maskedRefHint" type="text" maxlength="24" placeholder="name@upi or 4242" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[var(--color-line)] bg-white" />
-                </div>
+                ${
+                  !paymentConfigured
+                    ? `<div id="co-payment-extra" class="rounded-xl bg-[#fff8e6] border border-[#f5d58a] text-[#7a5200] px-4 py-3 text-xs leading-relaxed">
+                        <strong>Razorpay setup note:</strong> Add <code class="font-mono">RAZORPAY_KEY_ID</code>, <code class="font-mono">RAZORPAY_KEY_SECRET</code>, and <code class="font-mono">RAZORPAY_WEBHOOK_SECRET</code> to your server environment to enable live UPI collect requests. Cash on Delivery works right now.
+                      </div>`
+                    : ''
+                }
               </div>
 
               <div id="checkout-error" class="hidden rounded-xl bg-[#fef3f2] border border-[#fecdca] text-[var(--color-danger)] px-4 py-3 text-sm break-words overflow-hidden"></div>
@@ -219,6 +226,8 @@ export const CheckoutView = {
     const methodLabel =
       order.paymentMethod === 'cod'
         ? 'Cash on Delivery'
+        : order.paymentMethod === 'razorpay'
+        ? 'Razorpay (UPI / Card)'
         : order.paymentMethod === 'upi'
         ? 'UPI (Simulated)'
         : 'Card Token (Demo)';

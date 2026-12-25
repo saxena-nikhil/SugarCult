@@ -74,7 +74,7 @@
         "promoCode": { "type": "string", "minLength": 0, "maxLength": 32 },
         "paymentMethod": {
           "type": "string",
-          "enum": ["upi", "card_demo", "cod"]
+          "enum": ["razorpay", "upi", "card_demo", "cod"]
         },
         "paymentStatus": {
           "type": "string",

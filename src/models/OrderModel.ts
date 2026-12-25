@@ -34,6 +34,10 @@ export interface CheckoutPayload {
   paymentMethod: PaymentMethod;
   /** Masked display label only — never raw card number or CVV */
   maskedRefHint?: string;
+  /** Pre-generated order number so Razorpay receipt matches Firestore orderNumber */
+  orderNumber?: string;
+  /** Server-verified Razorpay reference returned by /api/payments/razorpay/verify */
+  verifiedPaymentRef?: string;
 }
 
 function mapDocToOrder(id: string, data: Record<string, unknown>): Order {
@@ -76,7 +80,7 @@ function mapDocToOrder(id: string, data: Record<string, unknown>): Order {
   };
 }
 
-function generateOrderNumber(): string {
+export function generateOrderNumber(): string {
   const rand = Math.floor(1000 + Math.random() * 9000);
   const stamp = Date.now().toString(36).toUpperCase().slice(-4);
   return `SC-${stamp}-${rand}`;
@@ -85,6 +89,7 @@ function generateOrderNumber(): string {
 function generateMaskedPaymentRef(method: PaymentMethod, hint?: string): string {
   const token = Math.random().toString(36).toUpperCase().slice(2, 8);
   if (method === 'cod') return `COD-${token}`;
+  if (method === 'razorpay') return `RZP-PEND-${token}`;
   if (method === 'upi') {
     const clean = (hint || '').replace(/[^a-zA-Z0-9@._-]/g, '').slice(0, 20);
     return clean ? `UPI-${token}` : `UPI-${token}`;
@@ -130,11 +135,24 @@ class OrderModelImpl {
       // Continue and let Firestore respond if token refresh fails
     }
 
-    const orderNumber = generateOrderNumber();
+    const orderNumber =
+      payload.orderNumber && /^[A-Z0-9-]{4,32}$/.test(payload.orderNumber)
+        ? payload.orderNumber
+        : generateOrderNumber();
     const orderId = orderNumber.toLowerCase();
+    const hasVerifiedRazorpay =
+      payload.paymentMethod === 'razorpay' && Boolean(payload.verifiedPaymentRef);
     const paymentStatus: PaymentStatus =
-      payload.paymentMethod === 'cod' ? 'pending' : 'paid';
-    const paymentRef = generateMaskedPaymentRef(payload.paymentMethod, payload.maskedRefHint);
+      payload.paymentMethod === 'cod'
+        ? 'pending'
+        : payload.paymentMethod === 'razorpay'
+        ? hasVerifiedRazorpay
+          ? 'paid'
+          : 'pending'
+        : 'paid';
+    const paymentRef = hasVerifiedRazorpay
+      ? String(payload.verifiedPaymentRef).slice(0, 64)
+      : generateMaskedPaymentRef(payload.paymentMethod, payload.maskedRefHint);
 
     const safeItems = items.slice(0, 30).map((i) => ({
       productId: i.productId.slice(0, 128),

@@ -7,7 +7,7 @@ export type ProductCategory =
 
 export type ProductStatus = 'draft' | 'published' | 'unpublished';
 
-export type PaymentMethod = 'upi' | 'card_demo' | 'cod';
+export type PaymentMethod = 'razorpay' | 'upi' | 'card_demo' | 'cod';
 
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 

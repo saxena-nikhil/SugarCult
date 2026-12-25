@@ -1,6 +1,7 @@
 import { AuthModel } from '../models/AuthModel';
 import { CartModel } from '../models/CartModel';
-import { OrderModel } from '../models/OrderModel';
+import { generateOrderNumber, OrderModel } from '../models/OrderModel';
+import { PaymentModel } from '../models/PaymentModel';
 import type { Order, PaymentMethod } from '../models/types';
 import { CheckoutView } from '../views/pages/CheckoutView';
 import { mountShell, showToast } from './AppController';
@@ -8,7 +9,36 @@ import { bindAuthFormHandlers, createAuthFormState } from './AuthFormHelper';
 
 const main = mountShell('checkout');
 let confirmedOrder: Order | null = null;
+let paymentConfigured = false;
 const authUi = createAuthFormState();
+
+function captureFormValues(): Record<string, string> {
+  const form = document.getElementById('checkout-form') as HTMLFormElement | null;
+  if (!form) return {};
+  const fd = new FormData(form);
+  const values: Record<string, string> = {};
+  fd.forEach((v, k) => {
+    if (typeof v === 'string') values[k] = v;
+  });
+  return values;
+}
+
+function restoreFormValues(values: Record<string, string>): void {
+  const form = document.getElementById('checkout-form') as HTMLFormElement | null;
+  if (!form) return;
+  Object.entries(values).forEach(([name, value]) => {
+    if (!value) return;
+    const field = form.elements.namedItem(name);
+    if (field instanceof HTMLInputElement && field.type === 'radio') {
+      const radio = form.querySelector<HTMLInputElement>(
+        `input[name="${name}"][value="${value}"]`
+      );
+      if (radio) radio.checked = true;
+    } else if (field instanceof HTMLInputElement && !field.value) {
+      field.value = value;
+    }
+  });
+}
 
 function render(): void {
   if (confirmedOrder) {
@@ -22,9 +52,11 @@ function render(): void {
     return;
   }
 
+  const savedValues = captureFormValues();
   const authState = AuthModel.getState();
   const totals = CartModel.getTotals();
-  main.innerHTML = CheckoutView.renderForm(items, totals, authState, authUi);
+  main.innerHTML = CheckoutView.renderForm(items, totals, authState, authUi, paymentConfigured);
+  restoreFormValues(savedValues);
 
   bindAuthFormHandlers(main, 'checkout', authUi, render, (msg) => showToast(msg, 'success'));
 
@@ -46,17 +78,13 @@ function render(): void {
   document.getElementById('checkout-refresh-verify')?.addEventListener('click', async () => {
     try {
       const updated = await AuthModel.refreshUser();
-      showToast(updated.emailVerified ? 'Email verified!' : 'Still waiting for inbox click', updated.emailVerified ? 'success' : 'neutral');
+      showToast(
+        updated.emailVerified ? 'Email verified!' : 'Still waiting for inbox click',
+        updated.emailVerified ? 'success' : 'neutral'
+      );
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not refresh status', 'error');
     }
-  });
-
-  const extraBox = document.getElementById('co-payment-extra');
-  main.querySelectorAll<HTMLInputElement>('input[name="paymentMethod"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      extraBox?.classList.toggle('hidden', radio.value === 'cod' && radio.checked);
-    });
   });
 
   const form = document.getElementById('checkout-form') as HTMLFormElement | null;
@@ -69,26 +97,55 @@ function render(): void {
     if (errBox) errBox.classList.add('hidden');
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Placing order…';
+      submitBtn.textContent = 'Processing…';
     }
 
     const fd = new FormData(form);
+    const itemsNow = CartModel.getItems();
+    const totalsNow = CartModel.getTotals();
+    const paymentMethod = (String(fd.get('paymentMethod') || 'cod') as PaymentMethod);
+    const customerName = String(fd.get('customerName') || '');
+    const customerEmail = String(fd.get('customerEmail') || '');
+    const customerPhone = String(fd.get('customerPhone') || '');
+    const orderNumber = generateOrderNumber();
+
     try {
+      let verifiedPaymentRef: string | undefined;
+
+      if (paymentMethod === 'razorpay') {
+        if (!paymentConfigured) {
+          throw new Error(
+            'Razorpay is awaiting server API keys (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET). Please choose Cash on Delivery for now or finish connecting Razorpay.'
+          );
+        }
+        if (submitBtn) submitBtn.textContent = 'Opening Razorpay…';
+        const verified = await PaymentModel.payWithRazorpay({
+          amountInr: totalsNow.total,
+          receipt: orderNumber,
+          customerName,
+          customerEmail,
+          customerPhone,
+        });
+        verifiedPaymentRef = verified.paymentRef;
+        if (submitBtn) submitBtn.textContent = 'Confirming order…';
+      }
+
       const order = await OrderModel.createOrder(
         {
-          customerName: String(fd.get('customerName') || ''),
-          customerEmail: String(fd.get('customerEmail') || ''),
-          customerPhone: String(fd.get('customerPhone') || ''),
+          customerName,
+          customerEmail,
+          customerPhone,
           addressLine: String(fd.get('addressLine') || ''),
           city: String(fd.get('city') || ''),
           state: String(fd.get('state') || ''),
           postalCode: String(fd.get('postalCode') || ''),
           deliveryNote: String(fd.get('deliveryNote') || ''),
-          paymentMethod: (String(fd.get('paymentMethod') || 'upi') as PaymentMethod),
-          maskedRefHint: String(fd.get('maskedRefHint') || ''),
+          paymentMethod,
+          orderNumber,
+          verifiedPaymentRef,
         },
-        CartModel.getItems(),
-        CartModel.getTotals()
+        itemsNow,
+        totalsNow
       );
       confirmedOrder = order;
       CartModel.clear();
@@ -115,3 +172,10 @@ function render(): void {
 
 AuthModel.subscribe(() => render());
 render();
+
+void PaymentModel.getConfig().then((cfg) => {
+  if (cfg.configured !== paymentConfigured) {
+    paymentConfigured = cfg.configured;
+    render();
+  }
+});
