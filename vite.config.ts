@@ -6,6 +6,9 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Root base path for user site https://saxena-nikhil.github.io/
+    // If deploying to a project repo, change this to '/<repo-name>/'
+    base: '/',
     plugins: [
       react(),
       tailwindcss(),
