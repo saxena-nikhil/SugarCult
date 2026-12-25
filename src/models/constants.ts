@@ -3,7 +3,7 @@ import type { Product, ProductCategory } from './types';
 export const BRAND_NAME = 'SugarCult';
 export const SITE_DOMAIN = 'www.SugarCult.com';
 export const SUPPORT_EMAIL = 'hello@sugarcult.com';
-export const CONTACT_INBOX_EMAIL = 'lalita@sugarcult.com';
+export const CONTACT_INBOX_EMAIL = 'lalita.saxena@sugarcult.in';
 export const ADMIN_BOOTSTRAP_EMAILS = [
   'nikhil.neel.saxena@gmail.com',
   'lalita.saxena@sugarcult.in',
