@@ -35,7 +35,9 @@ jobs:
           fi
 
       - name: Build multi-page site
-        run: npm run build
+        run: |
+          npm run build
+          if [ -f CNAME ]; then cp CNAME dist/CNAME; fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
