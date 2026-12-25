@@ -1,16 +1,33 @@
 import { escapeHtml, formatINR } from '../../models/constants';
 import type { AuthState, Order } from '../../models/types';
 import { Icons } from '../components/Icons';
+import { renderAuthForm, type AuthMode } from '../components/AuthFormView';
+
+export interface OrdersAuthUi {
+  mode: AuthMode;
+  error: string | null;
+  notice: string | null;
+  prefillEmail: string;
+}
 
 export const OrdersView = {
-  renderSignedOut(): string {
+  renderSignedOut(authUi: OrdersAuthUi): string {
     return `
-      <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center space-y-5">
-        <h1 class="font-display text-3xl font-extrabold text-[var(--color-ink)]">Track your orders</h1>
-        <p class="text-base text-[var(--color-ink-muted)]">Sign in with the Google account you used at checkout to see order receipts and payment status.</p>
-        <button type="button" id="orders-signin-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors cursor-pointer">
-          ${Icons.google} Sign in with Google
-        </button>
+      <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-line)] p-7 sm:p-9 space-y-5">
+          <div class="text-center space-y-2">
+            <h1 class="font-display text-3xl font-extrabold text-[var(--color-ink)]">Track your orders</h1>
+            <p class="text-sm text-[var(--color-ink-muted)]">Sign in with the email address or Google account you used at checkout.</p>
+          </div>
+          ${renderAuthForm({
+            prefix: 'orders',
+            mode: authUi.mode,
+            emailPlaceholder: 'you@yourdomain.com',
+            error: authUi.error,
+            notice: authUi.notice,
+            prefillEmail: authUi.prefillEmail,
+          })}
+        </div>
       </div>
     `;
   },

@@ -1,6 +1,14 @@
 import { CATEGORY_IMAGES, escapeHtml, HERO_IMAGE, SUPPORT_EMAIL } from '../../models/constants';
 import type { AuthState } from '../../models/types';
 import { Icons } from '../components/Icons';
+import { renderAuthForm, type AuthMode } from '../components/AuthFormView';
+
+export interface ContactAuthUi {
+  mode: AuthMode;
+  error: string | null;
+  notice: string | null;
+  prefillEmail: string;
+}
 
 export const StaticPagesView = {
   renderAbout(): string {
@@ -52,7 +60,7 @@ export const StaticPagesView = {
     `;
   },
 
-  renderContact(authState: AuthState): string {
+  renderContact(authState: AuthState, authUi?: ContactAuthUi): string {
     return `
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div class="lg:col-span-5 space-y-6">
@@ -86,10 +94,17 @@ export const StaticPagesView = {
 
         <div class="lg:col-span-7 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-2xl p-6 sm:p-8 space-y-5">
           ${
-            !authState.uid
-              ? `<div class="rounded-xl bg-[var(--color-surface-muted)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p class="text-sm text-[var(--color-ink)]">Sign in with Google to send a verified inquiry straight to our staff inbox.</p>
-                  <button type="button" id="contact-signin-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-[var(--color-line)] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer">${Icons.google} Sign in</button>
+            !authState.uid && authUi
+              ? `<div class="rounded-xl bg-[var(--color-surface-muted)] p-5 space-y-3">
+                  <p class="text-sm font-medium text-[var(--color-ink)]">Sign in with your email address or Google to send a verified inquiry straight to our staff inbox.</p>
+                  ${renderAuthForm({
+                    prefix: 'contact',
+                    mode: authUi.mode,
+                    emailPlaceholder: 'you@yourdomain.com',
+                    error: authUi.error,
+                    notice: authUi.notice,
+                    prefillEmail: authUi.prefillEmail,
+                  })}
                 </div>`
               : ''
           }

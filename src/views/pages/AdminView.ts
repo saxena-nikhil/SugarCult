@@ -12,36 +12,106 @@ import type {
   Product,
 } from '../../models/types';
 import { Icons } from '../components/Icons';
+import { renderAuthForm, type AuthMode } from '../components/AuthFormView';
 
 export type AdminTab = 'products' | 'orders' | 'messages';
 
+export interface AdminAuthUi {
+  mode: AuthMode;
+  error: string | null;
+  notice: string | null;
+  prefillEmail: string;
+}
+
 export const AdminView = {
-  renderSignInGate(authState: AuthState): string {
-    const isDenied = Boolean(authState.uid && !authState.isAdmin);
-    return `
-      <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-line)] p-8 sm:p-10 text-center space-y-5">
-          <div class="w-12 h-12 rounded-2xl bg-[var(--color-surface-muted)] text-[var(--color-ink)] mx-auto flex items-center justify-center">
-            ${Icons.lock}
-          </div>
-          <h1 class="font-display text-3xl font-extrabold text-[var(--color-ink)]">Protected Staff Admin</h1>
-          <p class="text-sm sm:text-base text-[var(--color-ink-muted)] leading-relaxed">
-            ${
-              isDenied
-                ? `Signed in as ${escapeHtml(authState.email || '')}, which does not have store admin access. Sign in with an authorized staff Google account.`
-                : 'Sign in with an authorized staff Google account to add products, edit inventory, publish drafts, and manage customer orders.'
-            }
-          </p>
-          <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
-            <button type="button" id="admin-signin-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors cursor-pointer">
-              ${Icons.google} ${isDenied ? 'Switch Google Account' : 'Sign in with Google'}
+  renderSignInGate(authState: AuthState, ui: AdminAuthUi): string {
+    if (authState.uid && !authState.emailVerified) {
+      return `
+        <div class="max-w-lg mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-line)] p-8 sm:p-10 text-center space-y-5">
+            <div class="w-12 h-12 rounded-2xl bg-[var(--color-surface-muted)] text-[var(--color-accent)] mx-auto flex items-center justify-center">
+              ${Icons.lock}
+            </div>
+            <h1 class="font-display text-3xl font-extrabold text-[var(--color-ink)]">Verify your email</h1>
+            <p class="text-sm text-[var(--color-ink-muted)] leading-relaxed">
+              We sent a verification link to <strong class="text-[var(--color-ink)]">${escapeHtml(authState.email || '')}</strong>. Click the link in your inbox, then refresh below to continue.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-1">
+              <button type="button" id="admin-refresh-verify-btn" class="px-5 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors cursor-pointer">
+                I've verified my email
+              </button>
+              <button type="button" id="admin-resend-verify-btn" class="px-5 py-2.5 rounded-xl border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors cursor-pointer">
+                Resend link
+              </button>
+            </div>
+            <button type="button" id="admin-signout-btn" class="text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] underline cursor-pointer">
+              Sign out
             </button>
-            ${
-              isDenied
-                ? `<button type="button" id="admin-signout-btn" class="px-5 py-3 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] cursor-pointer">Sign out</button>`
-                : ''
-            }
           </div>
+        </div>
+      `;
+    }
+
+    if (authState.uid && !authState.isAdmin) {
+      return `
+        <div class="max-w-lg mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-line)] p-8 sm:p-10 space-y-5">
+            <div class="text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-[var(--color-surface-muted)] text-[var(--color-ink)] mx-auto flex items-center justify-center">
+                ${Icons.lock}
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)]">Admin access required</h1>
+              <p class="text-sm text-[var(--color-ink-muted)] leading-relaxed">
+                Signed in as <strong class="text-[var(--color-ink)]">${escapeHtml(authState.email || '')}</strong>, which is not yet listed as a store admin.
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-[var(--color-surface-muted)] p-4 space-y-2 text-xs text-[var(--color-ink)]">
+              <p class="font-semibold">To grant admin access to this domain email:</p>
+              <ol class="list-decimal list-inside space-y-1 text-[var(--color-ink-muted)]">
+                <li>Copy your Firebase User UID below.</li>
+                <li>In Firestore, create document <code class="font-mono text-[var(--color-ink)]">admins/&lt;UID&gt;</code> with fields <code class="font-mono text-[var(--color-ink)]">email</code>, <code class="font-mono text-[var(--color-ink)]">role: "admin"</code>, and <code class="font-mono text-[var(--color-ink)]">createdAt</code>.</li>
+              </ol>
+              <div class="flex items-center gap-2 pt-2">
+                <code class="flex-1 min-w-0 truncate rounded-lg bg-white border border-[var(--color-line)] px-3 py-2 font-mono text-xs">${escapeHtml(authState.uid)}</code>
+                <button type="button" id="admin-copy-uid-btn" data-uid="${escapeHtml(authState.uid)}" class="px-3 py-2 rounded-lg bg-[var(--color-ink)] text-white text-xs font-semibold whitespace-nowrap cursor-pointer">Copy UID</button>
+              </div>
+            </div>
+
+            <div class="flex justify-center gap-3">
+              <button type="button" id="admin-recheck-btn" class="px-5 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-colors cursor-pointer">
+                Check Access Again
+              </button>
+              <button type="button" id="admin-signout-btn" class="px-5 py-2.5 rounded-xl border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] cursor-pointer">
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-line)] p-7 sm:p-9 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-[var(--color-surface-muted)] text-[var(--color-ink)] mx-auto flex items-center justify-center">
+              ${Icons.lock}
+            </div>
+            <h1 class="font-display text-3xl font-extrabold text-[var(--color-ink)]">Protected Staff Admin</h1>
+            <p class="text-sm text-[var(--color-ink-muted)] leading-relaxed">
+              Sign in with your domain email or Google account to manage products, drafts, inventory, and orders.
+            </p>
+          </div>
+
+          ${renderAuthForm({
+            prefix: 'admin',
+            mode: ui.mode,
+            emailPlaceholder: 'admin@sugarcult.in',
+            error: ui.error,
+            notice: ui.notice,
+            prefillEmail: ui.prefillEmail,
+          })}
         </div>
       </div>
     `;

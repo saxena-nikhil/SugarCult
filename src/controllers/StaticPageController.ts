@@ -3,6 +3,7 @@ import { MessageModel } from '../models/MessageModel';
 import type { NavKey } from '../views/components/LayoutView';
 import { StaticPagesView } from '../views/pages/StaticPagesView';
 import { mountShell, showToast } from './AppController';
+import { bindAuthFormHandlers, createAuthFormState } from './AuthFormHelper';
 
 export function initStaticPage(page: 'about' | 'contact' | 'faq' | 'delivery' | 'privacy'): void {
   const navMap: Record<typeof page, NavKey> = {
@@ -32,17 +33,13 @@ export function initStaticPage(page: 'about' | 'contact' | 'faq' | 'delivery' | 
   }
 
   // Contact page subscribes to auth state
+  const authUi = createAuthFormState();
   const renderContact = () => {
     const authState = AuthModel.getState();
-    main.innerHTML = StaticPagesView.renderContact(authState);
-
-    document.getElementById('contact-signin-btn')?.addEventListener('click', async () => {
-      try {
-        await AuthModel.signInWithGoogle();
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Sign-in cancelled', 'error');
-      }
-    });
+    main.innerHTML = StaticPagesView.renderContact(authState, authUi);
+    bindAuthFormHandlers(main, 'contact', authUi, renderContact, (msg) =>
+      showToast(msg, 'success')
+    );
 
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const fb = document.getElementById('contact-feedback');

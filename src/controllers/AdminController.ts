@@ -15,6 +15,7 @@ import type {
 } from '../models/types';
 import { AdminView, type AdminTab } from '../views/pages/AdminView';
 import { mountShell, showToast } from './AppController';
+import { bindAuthFormHandlers, createAuthFormState } from './AuthFormHelper';
 
 const main = mountShell('admin');
 
@@ -25,6 +26,7 @@ let messages: ContactMessage[] = [];
 let editingProduct: Product | null = null;
 let showEditor = false;
 let loadedForUid: string | null = null;
+const authUi = createAuthFormState();
 
 async function fetchData(): Promise<void> {
   const [p, o, m] = await Promise.all([
@@ -61,16 +63,50 @@ function render(): void {
   }
 
   if (!authState.uid || !authState.isAdmin) {
-    main.innerHTML = AdminView.renderSignInGate(authState);
-    document.getElementById('admin-signin-btn')?.addEventListener('click', async () => {
+    main.innerHTML = AdminView.renderSignInGate(authState, authUi);
+    bindAuthFormHandlers(main, 'admin', authUi, render, (msg) => showToast(msg, 'success'));
+
+    document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
+      loadedForUid = null;
+      authUi.error = null;
+      authUi.notice = null;
+      await AuthModel.logout();
+    });
+
+    document.getElementById('admin-resend-verify-btn')?.addEventListener('click', async () => {
       try {
-        await AuthModel.signInWithGoogle();
+        await AuthModel.sendVerificationEmail();
+        showToast('Verification link sent to your inbox', 'success');
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Sign-in cancelled', 'error');
+        showToast(err instanceof Error ? err.message : 'Could not send email', 'error');
       }
     });
-    document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
-      await AuthModel.logout();
+
+    const handleRefresh = async () => {
+      try {
+        const updated = await AuthModel.refreshUser();
+        if (updated.isAdmin) {
+          showToast('Welcome back — admin access verified', 'success');
+        } else if (!updated.emailVerified) {
+          showToast('Still unverified — check your inbox link first', 'error');
+        } else {
+          showToast('Email verified. Add your UID to Firestore admins to continue.', 'neutral');
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Refresh failed', 'error');
+      }
+    };
+    document.getElementById('admin-refresh-verify-btn')?.addEventListener('click', handleRefresh);
+    document.getElementById('admin-recheck-btn')?.addEventListener('click', handleRefresh);
+
+    document.getElementById('admin-copy-uid-btn')?.addEventListener('click', async (e) => {
+      const uid = (e.currentTarget as HTMLButtonElement).dataset.uid || '';
+      try {
+        await navigator.clipboard.writeText(uid);
+        showToast('UID copied to clipboard', 'success');
+      } catch {
+        showToast('Select and copy the UID manually', 'neutral');
+      }
     });
     return;
   }

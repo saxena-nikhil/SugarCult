@@ -4,9 +4,11 @@ import { OrderModel } from '../models/OrderModel';
 import type { Order, PaymentMethod } from '../models/types';
 import { CheckoutView } from '../views/pages/CheckoutView';
 import { mountShell, showToast } from './AppController';
+import { bindAuthFormHandlers, createAuthFormState } from './AuthFormHelper';
 
 const main = mountShell('checkout');
 let confirmedOrder: Order | null = null;
+const authUi = createAuthFormState();
 
 function render(): void {
   if (confirmedOrder) {
@@ -22,19 +24,32 @@ function render(): void {
 
   const authState = AuthModel.getState();
   const totals = CartModel.getTotals();
-  main.innerHTML = CheckoutView.renderForm(items, totals, authState);
+  main.innerHTML = CheckoutView.renderForm(items, totals, authState, authUi);
 
-  document.getElementById('checkout-google-signin')?.addEventListener('click', async () => {
+  bindAuthFormHandlers(main, 'checkout', authUi, render, (msg) => showToast(msg, 'success'));
+
+  document.getElementById('checkout-signout')?.addEventListener('click', async () => {
+    authUi.error = null;
+    authUi.notice = null;
+    await AuthModel.logout();
+  });
+
+  document.getElementById('checkout-resend-verify')?.addEventListener('click', async () => {
     try {
-      await AuthModel.signInWithGoogle();
-      showToast('Signed in successfully', 'success');
+      await AuthModel.sendVerificationEmail();
+      showToast('Verification email sent', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Sign-in cancelled', 'error');
+      showToast(err instanceof Error ? err.message : 'Failed to send link', 'error');
     }
   });
 
-  document.getElementById('checkout-signout')?.addEventListener('click', async () => {
-    await AuthModel.logout();
+  document.getElementById('checkout-refresh-verify')?.addEventListener('click', async () => {
+    try {
+      const updated = await AuthModel.refreshUser();
+      showToast(updated.emailVerified ? 'Email verified!' : 'Still waiting for inbox click', updated.emailVerified ? 'success' : 'neutral');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not refresh status', 'error');
+    }
   });
 
   const extraBox = document.getElementById('co-payment-extra');

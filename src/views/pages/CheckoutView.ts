@@ -1,6 +1,14 @@
 import { escapeHtml, formatINR } from '../../models/constants';
 import type { AuthState, CartItem, CartTotals, Order } from '../../models/types';
 import { Icons } from '../components/Icons';
+import { renderAuthForm, type AuthMode } from '../components/AuthFormView';
+
+export interface CheckoutAuthUi {
+  mode: AuthMode;
+  error: string | null;
+  notice: string | null;
+  prefillEmail: string;
+}
 
 export const CheckoutView = {
   renderEmpty(): string {
@@ -15,17 +23,36 @@ export const CheckoutView = {
     `;
   },
 
-  renderForm(items: CartItem[], totals: CartTotals, authState: AuthState): string {
+  renderForm(items: CartItem[], totals: CartTotals, authState: AuthState, authUi: CheckoutAuthUi): string {
     const signInGate = !authState.uid
       ? `
-        <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface-muted)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 mb-6 space-y-4">
           <div>
-            <p class="font-display font-bold text-base text-[var(--color-ink)]">Sign in to place & track your order</p>
-            <p class="text-sm text-[var(--color-ink-muted)] mt-0.5">We use Google Sign-In so your delivery details and receipts stay strictly private to your account.</p>
+            <p class="font-display font-bold text-lg text-[var(--color-ink)]">Sign in to place & track your order</p>
+            <p class="text-sm text-[var(--color-ink-muted)] mt-0.5">Use your own email address or Google so delivery details and receipts stay strictly private to your account.</p>
           </div>
-          <button type="button" id="checkout-google-signin" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[var(--color-line)] text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer">
-            ${Icons.google} Sign in with Google
-          </button>
+          ${renderAuthForm({
+            prefix: 'checkout',
+            mode: authUi.mode,
+            emailPlaceholder: 'you@yourdomain.com',
+            error: authUi.error,
+            notice: authUi.notice,
+            prefillEmail: authUi.prefillEmail,
+          })}
+        </div>
+      `
+      : !authState.emailVerified
+      ? `
+        <div class="rounded-2xl border border-[#f5d0a9] bg-[#fff8ef] px-4 py-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+          <div>
+            <p class="font-semibold text-[var(--color-ink)]">Verify ${escapeHtml(authState.email || '')} to complete checkout</p>
+            <p class="text-xs text-[var(--color-ink-muted)] mt-0.5">Click the link sent to your inbox, then tap "I've verified".</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="checkout-refresh-verify" class="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-white text-xs font-semibold cursor-pointer">I've verified</button>
+            <button type="button" id="checkout-resend-verify" class="px-3 py-1.5 rounded-lg border border-[var(--color-line)] bg-white text-xs font-semibold cursor-pointer">Resend</button>
+            <button type="button" id="checkout-signout" class="text-xs font-semibold text-[var(--color-ink-muted)] underline cursor-pointer">Sign out</button>
+          </div>
         </div>
       `
       : `
@@ -130,14 +157,14 @@ export const CheckoutView = {
               <button
                 type="submit"
                 id="checkout-submit-btn"
-                ${!authState.uid ? 'disabled' : ''}
+                ${!authState.uid || !authState.emailVerified ? 'disabled' : ''}
                 class="w-full py-3.5 px-6 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                  !authState.uid
+                  !authState.uid || !authState.emailVerified
                     ? 'bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)] cursor-not-allowed'
                     : 'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]'
                 }"
               >
-                ${!authState.uid ? 'Sign in above to place order' : `Place Order · ${formatINR(totals.total)}`}
+                ${!authState.uid ? 'Sign in above to place order' : !authState.emailVerified ? 'Verify email above to place order' : `Place Order · ${formatINR(totals.total)}`}
               </button>
             </form>
           </div>
