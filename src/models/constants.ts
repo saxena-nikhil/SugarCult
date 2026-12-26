@@ -17,6 +17,7 @@ export const CHOCOLATE_STICKS_IMAGE = '/src/assets/images/sugarcult_chocolate_st
 export const DRY_FRUITS_CHOCOLATE_IMAGE = '/src/assets/images/sugarcult_dry_fruits_chocolate_1798234372425.jpg';
 export const MINI_CHOCOLATE_BITES_IMAGE = '/src/assets/images/sugarcult_mini_chocolate_bites_1798235411430.jpg';
 export const CHOCOLATE_DECORATE_IMAGE = '/src/assets/images/sugarcult_chocolate_decorate_1798271569001.jpg';
+export const BUTTERSCOTCH_BISCUIT_IMAGE = '/src/assets/images/sugarcult_butterscotch_biscuit_1798283293565.jpg';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
@@ -249,6 +250,32 @@ export const SEED_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] = [
       'Dark, milk & white chocolate, roasted almonds, cashews, pistachios, candied cherries, sculpted chocolate flowers, sugar pearls & sprinkles.',
     shelfLife: '60 days in a cool, dry place',
     weightLabel: '100g Bar',
+    createdBy: 'seed',
+  },
+  {
+    id: 'butterscotch-filling-chocolate-biscuit',
+    name: 'Butterscotch Filling Chocolate Biscuit',
+    slug: 'butterscotch-filling-chocolate-biscuit',
+    category: 'chocolate',
+    shortNote: 'Chocolate-coated crisp biscuits with gooey butterscotch filling & toffee crunch',
+    description:
+      'Crisp golden biscuits generously layered with rich, gooey butterscotch caramel filling and crunchy toffee bits, enrobed in a thick shell of smooth dark chocolate, and finished with golden butterscotch praline crumble. Every bite balances snap, crunch, and silky caramelized sweetness — ideal for chai time, dessert trays, and late-night chocolate cravings.',
+    price: 169,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [BUTTERSCOTCH_BISCUIT_IMAGE],
+    options: [
+      { label: 'Pack of 4 Biscuits', priceDelta: 0, stock: 20 },
+      { label: 'Pack of 8 Biscuits', priceDelta: 150, stock: 10 },
+    ],
+    ingredients:
+      'Dark chocolate coating, wheat biscuit base, butterscotch caramel filling, butterscotch chips, caramelized sugar toffee crunch, butter.',
+    shelfLife: '45 days airtight in a cool, dry place',
+    weightLabel: '4 pcs Pack',
     createdBy: 'seed',
   },
   {
