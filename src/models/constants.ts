@@ -16,6 +16,7 @@ export const LOGO_HEADER_IMAGE = '/src/assets/images/sugarcult_logo_header.png';
 export const CHOCOLATE_STICKS_IMAGE = '/src/assets/images/sugarcult_chocolate_sticks_1798232026663.jpg';
 export const DRY_FRUITS_CHOCOLATE_IMAGE = '/src/assets/images/sugarcult_dry_fruits_chocolate_1798234372425.jpg';
 export const MINI_CHOCOLATE_BITES_IMAGE = '/src/assets/images/sugarcult_mini_chocolate_bites_1798235411430.jpg';
+export const CHOCOLATE_DECORATE_IMAGE = '/src/assets/images/sugarcult_chocolate_decorate_1798271569001.jpg';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
@@ -221,6 +222,33 @@ export const SEED_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] = [
       'White chocolate, milk chocolate, dark chocolate, cocoa butter, milk solids, sugar, soy lecithin, natural vanilla.',
     shelfLife: '90 days in a cool, dry place',
     weightLabel: '200g',
+    createdBy: 'seed',
+  },
+  {
+    id: 'chocolate-decorate-bars',
+    name: 'Chocolate Decorate Bars',
+    slug: 'chocolate-decorate-bars',
+    category: 'chocolate',
+    shortNote: 'Premium homemade Dark, Milk & White bars topped with nuts, flowers & pearls',
+    description:
+      'Premium homemade chocolate bars decorated by hand and individually wrapped for gifting. Choose from rich Dark Chocolate Decorate (topped with almonds, cashews, pistachios, candied cherries, a sculpted pink flower, red heart, and rainbow sugar pearls), silky Milk Chocolate Decorate (with a chocolate flower, roasted nuts, pistachios, mini pink blossoms, and metallic pearls), or creamy White Chocolate Decorate (with a pink flower, almonds, cashews, crushed pistachios, mini hearts, and pearls).',
+    price: 229,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [CHOCOLATE_DECORATE_IMAGE],
+    options: [
+      { label: 'Dark Chocolate Decorate', priceDelta: 0, stock: 10 },
+      { label: 'Milk Chocolate Decorate', priceDelta: 0, stock: 10 },
+      { label: 'White Chocolate Decorate', priceDelta: 0, stock: 10 },
+    ],
+    ingredients:
+      'Dark, milk & white chocolate, roasted almonds, cashews, pistachios, candied cherries, sculpted chocolate flowers, sugar pearls & sprinkles.',
+    shelfLife: '60 days in a cool, dry place',
+    weightLabel: '100g Bar',
     createdBy: 'seed',
   },
   {
