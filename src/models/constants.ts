@@ -19,6 +19,10 @@ export const MINI_CHOCOLATE_BITES_IMAGE = '/src/assets/images/sugarcult_mini_cho
 export const CHOCOLATE_DECORATE_IMAGE = '/src/assets/images/sugarcult_chocolate_decorate_1798271569001.jpg';
 export const BUTTERSCOTCH_BISCUIT_IMAGE = '/src/assets/images/sugarcult_butterscotch_biscuit_1798283293565.jpg';
 export const CHOCOLATE_STICKS_MIX_IMAGE = '/src/assets/images/sugarcult_chocolate_sticks_mix_fixed_1798378905449.jpg';
+export const PEANUT_BUTTER_DARK_CHOC_IMAGE = '/src/assets/images/sugarcult_peanut_butter_dark_choc_1798379452745.jpg';
+export const BLUEBERRY_WHITE_CHOC_IMAGE = '/src/assets/images/sugarcult_blueberry_white_choc_1798379581704.jpg';
+export const OREO_WHITE_CHOC_IMAGE = '/src/assets/images/sugarcult_oreo_white_choc_1798379839688.jpg';
+export const BISCOFF_DARK_CHOC_IMAGE = '/src/assets/images/sugarcult_biscoff_dark_choc_1798379908874.jpg';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
@@ -301,6 +305,110 @@ export const SEED_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] = [
       'Dark & white chocolate, tutti frutti, Oreo cookie crumbs, candied cherry, paan flavor, Biscoff biscuit crumble, pistachios, crispy puffed rice balls, sliced almonds.',
     shelfLife: '60 days in a cool, dry place',
     weightLabel: '8 pcs Pack',
+    createdBy: 'seed',
+  },
+  {
+    id: 'peanut-butter-filling-dark-chocolate',
+    name: 'Peanut Butter Filling Dark Chocolate',
+    slug: 'peanut-butter-filling-dark-chocolate',
+    category: 'chocolate',
+    shortNote: 'Thick dark chocolate medallions filled with creamy peanut butter & roasted peanuts',
+    description:
+      'Rich, thick dark chocolate medallions crafted with a generous core of smooth, creamy roasted peanut butter and topped with crunchy crushed peanuts. Every snap reveals a luscious sweet-and-nutty contrast — handcrafted in small batches for peanut butter lovers, post-dinner bites, and effortless gifting.',
+    price: 179,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [PEANUT_BUTTER_DARK_CHOC_IMAGE],
+    options: [
+      { label: 'Pack of 4 Pieces', priceDelta: 0, stock: 20 },
+      { label: 'Pack of 8 Pieces', priceDelta: 160, stock: 10 },
+    ],
+    ingredients:
+      'Dark chocolate (cocoa mass, cocoa butter, sugar), roasted peanut butter, crushed roasted peanuts, sea salt.',
+    shelfLife: '60 days airtight in a cool, dry place',
+    weightLabel: '4 pcs Pack',
+    createdBy: 'seed',
+  },
+  {
+    id: 'blueberry-fruit-filling-white-chocolate',
+    name: 'Blueberry Fruit Filling White Chocolate',
+    slug: 'blueberry-fruit-filling-white-chocolate',
+    category: 'chocolate',
+    shortNote: 'Creamy white chocolate medallions filled with glossy blueberry fruit compote',
+    description:
+      'Silky, thick white chocolate medallions filled with a luscious ruby-purple blueberry fruit compote and topped with tangy dried blueberry morsels and fine berry crumble. Handcrafted in small batches, every bite balances smooth ivory sweetness with a bright burst of real berry richness.',
+    price: 189,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [BLUEBERRY_WHITE_CHOC_IMAGE],
+    options: [
+      { label: 'Pack of 4 Pieces', priceDelta: 0, stock: 20 },
+      { label: 'Pack of 8 Pieces', priceDelta: 170, stock: 10 },
+    ],
+    ingredients:
+      'White chocolate (cocoa butter, milk solids, sugar), blueberry fruit compote, dried blueberries, berry powder, natural vanilla.',
+    shelfLife: '45 days airtight in a cool, dry place',
+    weightLabel: '4 pcs Pack',
+    createdBy: 'seed',
+  },
+  {
+    id: 'oreo-biscuit-white-chocolate',
+    name: 'Oreo Biscuit White Chocolate',
+    slug: 'oreo-biscuit-white-chocolate',
+    category: 'chocolate',
+    shortNote: 'Whole Oreo sandwich cookies coated in creamy white chocolate with cookie crumble',
+    description:
+      'Whole chocolate cream-filled Oreo sandwich cookies completely encased in a thick, silky layer of creamy white chocolate and finished with chunky dark cocoa cookie crumble. Every bite delivers crisp cookie crunch, smooth vanilla cream, and rich white chocolate sweetness.',
+    price: 169,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [OREO_WHITE_CHOC_IMAGE],
+    options: [
+      { label: 'Pack of 4 Pieces', priceDelta: 0, stock: 20 },
+      { label: 'Pack of 8 Pieces', priceDelta: 150, stock: 10 },
+    ],
+    ingredients:
+      'White chocolate (cocoa butter, milk solids, sugar), Oreo chocolate sandwich cookies (cocoa biscuit, vanilla cream filling), crushed cookie crumble.',
+    shelfLife: '45 days airtight in a cool, dry place',
+    weightLabel: '4 pcs Pack',
+    createdBy: 'seed',
+  },
+  {
+    id: 'biscoff-filling-dark-chocolate',
+    name: 'Biscoff Filling Dark Chocolate',
+    slug: 'biscoff-filling-dark-chocolate',
+    category: 'chocolate',
+    shortNote: 'Rich dark chocolate medallions filled with spiced Biscoff cookie butter & crumble',
+    description:
+      'Decadent, thick dark chocolate medallions packed with silky caramelized Biscoff cookie-butter filling and crowned with crunchy golden spiced biscuit crumble. Handcrafted in small batches, every snap balances deep cocoa richness with warm cinnamon-caramel sweetness.',
+    price: 199,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [BISCOFF_DARK_CHOC_IMAGE],
+    options: [
+      { label: 'Pack of 4 Pieces', priceDelta: 0, stock: 20 },
+      { label: 'Pack of 8 Pieces', priceDelta: 180, stock: 10 },
+    ],
+    ingredients:
+      'Dark chocolate (cocoa mass, cocoa butter, sugar), Biscoff cookie butter spread, caramelized spiced Biscoff biscuit crumble.',
+    shelfLife: '60 days airtight in a cool, dry place',
+    weightLabel: '4 pcs Pack',
     createdBy: 'seed',
   },
   {
