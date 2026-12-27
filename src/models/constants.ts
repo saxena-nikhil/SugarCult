@@ -18,6 +18,7 @@ export const DRY_FRUITS_CHOCOLATE_IMAGE = '/src/assets/images/sugarcult_dry_frui
 export const MINI_CHOCOLATE_BITES_IMAGE = '/src/assets/images/sugarcult_mini_chocolate_bites_1798235411430.jpg';
 export const CHOCOLATE_DECORATE_IMAGE = '/src/assets/images/sugarcult_chocolate_decorate_1798271569001.jpg';
 export const BUTTERSCOTCH_BISCUIT_IMAGE = '/src/assets/images/sugarcult_butterscotch_biscuit_1798283293565.jpg';
+export const CHOCOLATE_STICKS_MIX_IMAGE = '/src/assets/images/sugarcult_chocolate_sticks_mix_fixed_1798378905449.jpg';
 
 export const CATEGORY_IMAGES: Record<ProductCategory, string> = {
   chocolate: '/src/assets/images/product_chocolate_bark_1798172811161.jpg',
@@ -276,6 +277,30 @@ export const SEED_PRODUCTS: Omit<Product, 'createdAt' | 'updatedAt'>[] = [
       'Dark chocolate coating, wheat biscuit base, butterscotch caramel filling, butterscotch chips, caramelized sugar toffee crunch, butter.',
     shelfLife: '45 days airtight in a cool, dry place',
     weightLabel: '4 pcs Pack',
+    createdBy: 'seed',
+  },
+  {
+    id: 'chocolate-sticks-mix-flavour',
+    name: 'Chocolate Sticks (Mix Flavour)',
+    slug: 'chocolate-sticks-mix-flavour',
+    category: 'chocolate',
+    shortNote:
+      'Assorted 8-flavour pack: Tutti Fruiti, Oreo, Cherry, Paan, Biscoff, Pista, Rice Ball & Almond',
+    description:
+      'An indulgent mix-flavour collection of 8 individually wrapped homemade chocolate sticks made for sharing. Includes creamy white chocolate Tutti Fruiti, dark chocolate Oreo cookie crunch, white chocolate Cherry, dark chocolate aromatic Paan with pistachios, white chocolate caramelized Biscoff crumble, dark chocolate Pista, white chocolate Crunchy Rice Ball, and dark chocolate sliced Almond. A perfect treat for chocolate lovers, celebrations, and festive gifting.',
+    price: 279,
+    stock: 30,
+    status: 'published',
+    badge: 'New',
+    featured: true,
+    bestseller: false,
+    newArrival: true,
+    images: [CHOCOLATE_STICKS_MIX_IMAGE],
+    options: [{ label: '8 pcs Mix Flavour Pack', priceDelta: 0, stock: 30 }],
+    ingredients:
+      'Dark & white chocolate, tutti frutti, Oreo cookie crumbs, candied cherry, paan flavor, Biscoff biscuit crumble, pistachios, crispy puffed rice balls, sliced almonds.',
+    shelfLife: '60 days in a cool, dry place',
+    weightLabel: '8 pcs Pack',
     createdBy: 'seed',
   },
   {
